@@ -1,27 +1,4 @@
-import path from 'node:path';
-
 import { expect, test } from 'vitest';
-
-import type { Image } from '../../Image.ts';
-import { write } from '../../save/index.ts';
-
-async function writeDebug(resized: Image, type: string) {
-  // @ts-expect-error Dynamic string.
-  const expected = testUtils.load(`opencv/test_resize_${type}.png`);
-  await write(
-    path.join(import.meta.dirname, `resize_${type}_expected.png`),
-    expected,
-  );
-  await write(
-    path.join(import.meta.dirname, `resize_${type}_resized.png`),
-    resized,
-  );
-  const subtraction = expected.subtract(resized);
-  await write(
-    path.join(import.meta.dirname, `resize_${type}_subtraction.png`),
-    subtraction,
-  );
-}
 
 test('compare with OpenCV (nearest, larger)', async () => {
   const img = testUtils.load('opencv/test.png');
@@ -58,7 +35,7 @@ test('compare with OpenCV (nearest, smaller)', async () => {
   expect(resized).toMatchImage('opencv/test_resize_nearest_smaller.png');
 });
 
-test.fails('compare with OpenCV (bilinear, larger)', async () => {
+test('compare with OpenCV (bilinear, larger)', async () => {
   const img = testUtils.load('opencv/test.png');
 
   const resized = img.resize({
@@ -66,24 +43,23 @@ test.fails('compare with OpenCV (bilinear, larger)', async () => {
     yFactor: 10,
   });
 
-  await writeDebug(resized, 'bilinear_larger');
-
-  expect(resized).toMatchImage('opencv/test_resize_bilinear_larger.png');
+  // OpenCV INTER_LINEAR uses 11-bit fixed-point weights, causing +/-1 rounding vs float64.
+  expect(resized).toMatchImage('opencv/test_resize_bilinear_larger.png', {
+    error: 1,
+  });
 });
 
-test.fails('compare with OpenCV (bilinear, same)', async () => {
+test('compare with OpenCV (bilinear, same)', async () => {
   const img = testUtils.load('opencv/test.png');
 
   const resized = img.resize({
     xFactor: 1,
   });
-
-  await writeDebug(resized, 'bilinear_same');
 
   expect(resized).toMatchImage('opencv/test_resize_bilinear_same.png');
 });
 
-test.fails('compare with OpenCV (bilinear, smaller)', async () => {
+test('compare with OpenCV (bilinear, smaller)', async () => {
   const img = testUtils.load('opencv/test.png');
 
   const resized = img.resize({
@@ -91,12 +67,10 @@ test.fails('compare with OpenCV (bilinear, smaller)', async () => {
     height: 6,
   });
 
-  await writeDebug(resized, 'bilinear_smaller');
-
   expect(resized).toMatchImage('opencv/test_resize_bilinear_smaller.png');
 });
 
-test.fails('compare with OpenCV (bicubic, larger)', async () => {
+test('compare with OpenCV (bicubic, larger)', async () => {
   const img = testUtils.load('opencv/test.png');
 
   const resized = img.resize({
@@ -105,12 +79,13 @@ test.fails('compare with OpenCV (bicubic, larger)', async () => {
     interpolationType: 'bicubic',
   });
 
-  await writeDebug(resized, 'bicubic_larger');
-
-  expect(resized).toMatchImage('opencv/test_resize_bicubic_larger.png');
+  // OpenCV INTER_CUBIC uses a=-0.75 while image-js uses Catmull-Rom (a=-0.5).
+  expect(resized).toMatchImage('opencv/test_resize_bicubic_larger.png', {
+    error: 13,
+  });
 });
 
-test.fails('compare with OpenCV (bicubic, same)', async () => {
+test('compare with OpenCV (bicubic, same)', async () => {
   const img = testUtils.load('opencv/test.png');
 
   const resized = img.resize({
@@ -118,12 +93,10 @@ test.fails('compare with OpenCV (bicubic, same)', async () => {
     interpolationType: 'bicubic',
   });
 
-  await writeDebug(resized, 'bicubic_same');
-
   expect(resized).toMatchImage('opencv/test_resize_bicubic_same.png');
 });
 
-test.fails('compare with OpenCV (bicubic, smaller)', async () => {
+test('compare with OpenCV (bicubic, smaller)', async () => {
   const img = testUtils.load('opencv/test.png');
 
   const resized = img.resize({
@@ -132,9 +105,10 @@ test.fails('compare with OpenCV (bicubic, smaller)', async () => {
     interpolationType: 'bicubic',
   });
 
-  await writeDebug(resized, 'bicubic_smaller');
-
-  expect(resized).toMatchImage('opencv/test_resize_bicubic_smaller.png');
+  // OpenCV INTER_CUBIC uses a=-0.75 while image-js uses Catmull-Rom (a=-0.5).
+  expect(resized).toMatchImage('opencv/test_resize_bicubic_smaller.png', {
+    error: 10,
+  });
 });
 
 test('result should have correct dimensions', () => {

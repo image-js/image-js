@@ -58,11 +58,16 @@ export function resize(image: Image, options: ResizeOptions): Image {
   } = options;
   const { width, height, xFactor, yFactor } = checkOptions(image, options);
 
+  const xOffset =
+    interpolationType === 'nearest' ? xFactor / 2 : (xFactor - 1) / 2;
+  const yOffset =
+    interpolationType === 'nearest' ? yFactor / 2 : (yFactor - 1) / 2;
+
   return transform(
     image,
     [
-      [xFactor, 0, xFactor / 2],
-      [0, yFactor, yFactor / 2],
+      [xFactor, 0, xOffset],
+      [0, yFactor, yOffset],
     ],
     {
       interpolationType,
