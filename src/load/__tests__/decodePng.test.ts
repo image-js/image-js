@@ -66,3 +66,25 @@ test('should extract image resolution', () => {
   });
   expect(image4.normalizedResolution).toBeNull();
 });
+
+test('should decode 1-bit grayscale PNGs whose width is a multiple of 8', () => {
+  // 8x2 all-white image: each row is a single 0xff byte.
+  const buffer = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAgAAAACAQAAAABN76BAAAAADElEQVR4XmP4z/AfAAQAAf/bz69BAAAAAElFTkSuQmCC',
+    'base64',
+  );
+  const image = decodePng(buffer);
+  expect([...image.getRawImage().data]).toStrictEqual(
+    new Array(16).fill(255),
+  );
+});
+
+test('should decode 1-bit grayscale PNGs wider than one byte per row', () => {
+  // 9x1 all-white image: the row is 0xff 0x80.
+  const buffer = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAkAAAABAQAAAAAkubnQAAAAC0lEQVR4nGP43wAAAoEBgFnpL/wAAAAASUVORK5CYII=',
+    'base64',
+  );
+  const image = decodePng(buffer);
+  expect([...image.getRawImage().data]).toStrictEqual(new Array(9).fill(255));
+});
