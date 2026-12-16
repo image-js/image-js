@@ -74,9 +74,8 @@ test('should decode 1-bit grayscale PNGs whose width is a multiple of 8', () => 
     'base64',
   );
   const image = decodePng(buffer);
-  expect([...image.getRawImage().data]).toStrictEqual(
-    new Array(16).fill(255),
-  );
+
+  expect([...image.getRawImage().data]).toStrictEqual(new Array(16).fill(255));
 });
 
 test('should decode 1-bit grayscale PNGs wider than one byte per row', () => {
@@ -86,5 +85,6 @@ test('should decode 1-bit grayscale PNGs wider than one byte per row', () => {
     'base64',
   );
   const image = decodePng(buffer);
+
   expect([...image.getRawImage().data]).toStrictEqual(new Array(9).fill(255));
 });
