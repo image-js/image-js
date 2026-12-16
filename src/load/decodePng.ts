@@ -100,7 +100,8 @@ function decodeBinary(png: DecodedPng): Uint8Array {
     byteIndex++
   ) {
     const byte = pngData[byteIndex];
-    const limit = byteIndex % bytesPerLine === 0 ? 8 - padding : 0;
+    const isLastByteOfLine = (byteIndex + 1) % bytesPerLine === 0;
+    const limit = isLastByteOfLine && padding !== 0 ? 8 - padding : 0;
     for (
       let bitIndex = 7;
       bitIndex >= limit && pixelIndex < totalPixels;
